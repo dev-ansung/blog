@@ -1,3 +1,11 @@
+---
+title: "From Cloud LLMs to LiteRT-LM: A Shift in Engineering Mindset"
+description: "A shift in engineering mindset from cloud inference to on-device AI."
+date: "2026-12-04"
+tags: ["On-device AI","System design"]
+cover: architecture.svg
+---
+
 # From Cloud LLMs to LiteRT-LM: A Shift in Engineering Mindset
 
 Moving inference onto a device is not just replacing an API. It changes the engineering constraints of the application.
