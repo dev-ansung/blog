@@ -3,7 +3,8 @@ title: "From Cloud LLMs to LiteRT-LM: A Shift in Engineering Mindset"
 description: "A shift in engineering mindset from cloud inference to on-device AI."
 date: "2026-12-04"
 tags: ["On-device AI","System design"]
-cover: architecture.svg
+cover: cover.svg
+type: explainer
 ---
 
 # From Cloud LLMs to LiteRT-LM: A Shift in Engineering Mindset
