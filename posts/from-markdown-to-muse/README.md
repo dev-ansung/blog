@@ -1,3 +1,11 @@
+---
+title: "From MEMORY.md to Muse.ai: How AI Agent Memory Evolves"
+description: "Building persistent agent memory from Markdown to intelligent retrieval."
+date: "2026-12-04"
+tags: ["AI agents","Memory"]
+cover: evolution.svg
+---
+
 # From MEMORY.md to Muse.ai: How AI Agent Memory Evolves
 
 Building a persistent memory system, from a simple Markdown file to intelligent context retrieval.
