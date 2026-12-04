@@ -3,7 +3,8 @@ title: "Why AI Memory Is Different from Computer Memory"
 description: "Why AI memory requires relevance and freshness, not just efficient storage."
 date: "2026-12-04"
 tags: ["AI infrastructure","System design"]
-cover: architecture.svg
+cover: cover.svg
+type: explainer
 ---
 
 # Why AI Memory Is Different from Computer Memory
