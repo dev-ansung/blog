@@ -24,7 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Read HDR publication status
+        id: hdr-status
+        run: python -c 'from validate import split_article; from pathlib import Path; print("draft="+str(split_article(Path("posts/hdr-on-the-web/README.md").read_text())[0].get("status")=="draft").lower())' >> "$GITHUB_OUTPUT"
       - name: Bundle HDR encoder
+        continue-on-error: ${{ steps.hdr-status.outputs.draft == 'true' }}
         run: |
           npm install --no-save --ignore-scripts @monogrid/gainmap-js@3.4.0 esbuild@0.25.12
           mkdir -p _site/posts/hdr-on-the-web/vendor
