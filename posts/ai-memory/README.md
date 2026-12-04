@@ -47,6 +47,8 @@ A practical architecture separates durable records from the context supplied to 
 
 Keep original records available when summaries lose important details. A vector index is a useful retrieval mechanism, not an authoritative source of truth.
 
+<iframe src="./context-lab.html" title="Context budget lab" sandbox="allow-scripts" loading="lazy" height="440"></iframe>
+
 ## 4. What traditional caching still teaches us
 
 Memory hierarchies remain useful. Recent conversation turns can form a fast working set, structured facts can provide compact persistent state, and historical records can live in cheaper durable storage.
