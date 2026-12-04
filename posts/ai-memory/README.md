@@ -1,3 +1,11 @@
+---
+title: "Why AI Memory Is Different from Computer Memory"
+description: "Why AI memory requires relevance and freshness, not just efficient storage."
+date: "2026-12-04"
+tags: ["AI infrastructure","System design"]
+cover: architecture.svg
+---
+
 # Why AI Memory Is Different from Computer Memory
 
 December 4, 2026 · AI infrastructure · System design
@@ -68,3 +76,7 @@ Measure retrieval recall on representative questions, stale-fact usage, context 
 Computer memory makes known data available efficiently. AI memory must first determine which data is worth making available.
 
 The storage hierarchy is familiar. The difficult engineering problem is constructing the right context at the right time.
+
+## References
+
+- [Related article: From MEMORY.md to Muse.ai](https://github.com/dev-ansung/blog/blob/main/posts/from-markdown-to-muse/README.md)
