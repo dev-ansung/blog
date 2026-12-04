@@ -5,6 +5,7 @@ date: "2026-12-04"
 tags: ["On-device AI","System design"]
 cover: cover.svg
 type: explainer
+featured: true
 ---
 
 # From Cloud LLMs to LiteRT-LM: A Shift in Engineering Mindset
