@@ -5,7 +5,8 @@
     "description",
     "date",
     "tags",
-    "cover"
+    "cover",
+    "type"
   ],
   "additionalProperties": false,
   "properties": {
@@ -31,8 +32,14 @@
       }
     },
     "cover": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9_-]+\\.svg$"
+      "const": "cover.svg"
+    },
+    "type": {
+      "enum": [
+        "explainer",
+        "deep-dive",
+        "tutorial"
+      ]
     }
   }
 }
