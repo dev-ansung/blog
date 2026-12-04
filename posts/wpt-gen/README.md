@@ -17,7 +17,9 @@ Revisiting the public WPT-Gen project today, I find the distinction between meas
 
 Web Platform Tests (WPT) verify observable web behavior across browser engines. A JavaScript test can exercise native Blink code through WebIDL bindings, rendering, scheduling and other subsystems.
 
-LLVM source-based coverage instruments compiled code with execution counters. A typical suite-level workflow collects raw profiles from instrumented processes, merges them across test workers, and maps counters back to source regions. For example:
+LLVM source-based coverage instruments compiled code with execution counters. A typical suite-level workflow collects raw profiles from instrumented processes, merges them across test workers, and maps counters back to source regions. ![LLVM instrumentation and suite-wide aggregation](llvm-pipeline.svg)
+
+For example:
 
 ```bash
 llvm-profdata merge -sparse *.profraw -o suite.profdata
@@ -34,6 +36,8 @@ My work was at suite granularity, not individual-test attribution. Aggregated co
 A covered region may have executed as a side effect without any assertion checking its behavior. An uncovered region might be a browser-specific optimization rather than a missing web-standard test.
 
 Consider a hypothetical API accepting integers between zero and one hundred. Two tests can exercise both decision outcomes while leaving boundary conditions and invalid types untested.
+
+![Execution versus semantic verification](coverage-matrix.svg)
 
 <iframe src="coverage-lab.html" title="Execution versus scenario coverage laboratory" sandbox="allow-scripts" loading="lazy" height="560"></iframe>
 
@@ -69,6 +73,8 @@ There is also evidence of evolution toward reusable infrastructure: [ChromeStatu
 
 A semantic audit must inspect requirements and potentially many existing tests. [WPT-Gen issue 514](https://github.com/GoogleChromeLabs/wpt-gen/issues/514) describes a historical 50-file safety limit and explores batching, relevance filtering and code summarization to manage context size and cost. The issue is evidence of a documented engineering challenge, not proof that the limit still applies.
 
+![Context management strategies](context-strategies.svg)
+
 Each strategy introduces a different failure mode. Batching needs a reliable merge step; retrieval can omit the one relevant assertion; summarization can erase setup conditions that determine whether a test actually verifies a requirement. An audit should retain source references and uncertainty rather than reduce every requirement to a confident yes or no.
 
 ## Combining the two signals
@@ -78,6 +84,8 @@ A future system could use uncovered native regions to prioritize investigation, 
 The mapping between native regions and normative requirements is many-to-many and incomplete. Internal implementation details should not become cross-browser test expectations. A useful candidate must link a requirement, observable behavior, existing test evidence and a proposed assertion.
 
 After generation, run lint and tests, review the specification, compare behavior across engines and collect coverage again. A failure may reveal a browser bug rather than a bad test; a passing test may still be redundant or incorrect.
+
+![Proposed test validation loop](review-loop.svg)
 
 ## How I would evaluate it
 
