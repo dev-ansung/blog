@@ -43,6 +43,8 @@ Google's published Gemma 4 E2B benchmark on Galaxy S26 Ultra illustrates the dis
 
 These are vendor measurements, not independent tests. The GPU improves prefill much more than decode in this configuration.
 
+![Published prefill and decode throughput on CPU and GPU.](prefill-benchmark.svg)
+
 ## 4. Bandwidth matters
 
 For a simplified dense model reading its weights once per generated token, idealized decode throughput is effective memory bandwidth divided by weight bytes accessed per token. At 40 GB/s and 1.5 GB per token, this gives 26.7 tokens/s before computation, KV traffic and other overhead. Quantization and memory locality can improve performance; accelerator TOPS alone cannot predict it.
@@ -57,6 +59,8 @@ For a conventional transformer, batch-one KV cache bytes are approximately 2 × 
 
 Retrieve selectively, summarize old history, and expose only relevant tools. Optimize useful information per token.
 
+![Linear KV-cache growth for the hypothetical model.](kv-growth.svg)
+
 <iframe src="./kv-cache.html" title="KV cache calculator" sandbox="allow-scripts" loading="lazy" height="310"></iframe>
 
 [Open KV cache calculator](kv-cache.html)
@@ -65,9 +69,13 @@ Retrieve selectively, summarize old history, and expose only relevant tools. Opt
 
 An offline hiking assistant should use GPS for location, offline map data for trails, and a routing algorithm for navigation. A small model can interpret intent and explain verified results. The offline path needs downloaded maps and routing data. Compatible LiteRT-LM models support tool calling and constrained generation.
 
+![Local inference delegates deterministic work to offline tools.](offline-tools.svg)
+
 ## 7. Manage the inference lifecycle
 
 Download and verify the model, initialize the engine, reuse it when appropriate, cancel generation when needed and release resources under memory pressure. Keeping a model warm trades memory for responsiveness. Plan model updates and rollback.
+
+![Inference engine initialization, reuse and resource release.](engine-lifecycle.svg)
 
 ## 8. Choose hardware empirically
 
