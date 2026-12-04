@@ -35,11 +35,19 @@ These are vendor measurements, not independent tests. The GPU improves prefill m
 
 For a simplified dense model reading its weights once per generated token, idealized decode throughput is effective memory bandwidth divided by weight bytes accessed per token. At 40 GB/s and 1.5 GB per token, this gives 26.7 tokens/s before computation, KV traffic and other overhead. Quantization and memory locality can improve performance; accelerator TOPS alone cannot predict it.
 
+<iframe src="./bandwidth.html" title="Decode bandwidth estimator" sandbox="allow-scripts" loading="lazy" height="310"></iframe>
+
+[Open bandwidth calculator](bandwidth.html)
+
 ## 5. Context is not cheap
 
 For a conventional transformer, batch-one KV cache bytes are approximately 2 × layers × KV heads × head dimension × cached tokens × bytes per element. A hypothetical 24-layer model with eight KV heads, dimension 128 and FP16 cache uses 96 KiB per token, or 768 MiB at 8192 tokens. Actual architectures may use sliding windows or cache compression.
 
 Retrieve selectively, summarize old history, and expose only relevant tools. Optimize useful information per token.
+
+<iframe src="./kv-cache.html" title="KV cache calculator" sandbox="allow-scripts" loading="lazy" height="310"></iframe>
+
+[Open KV cache calculator](kv-cache.html)
 
 ## 6. The model should not do everything
 
