@@ -8,7 +8,7 @@ if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
 shutil.copytree(ROOT / "site", OUT / "assets")
 def page(title, body, prefix):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} | Engineering Notes</title><link rel="stylesheet" href="{prefix}assets/style.css"></head><body><header><a href="{prefix}">Engineering Notes.</a><a href="https://github.com/dev-ansung/blog">GitHub</a></header><main>{body}</main><footer>Engineering Notes · Technical articles and interactive illustrations</footer></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} | Engineering Notes</title><script src="{prefix}assets/theme.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css"><link rel="stylesheet" href="{prefix}assets/style.css"></head><body><header><a href="{prefix}">Engineering Notes.</a><nav><a href="https://github.com/dev-ansung/blog">GitHub</a><button type="button" id="theme-toggle" class="btn btn-ghost btn-circle" aria-label="Toggle color theme">☾</button></nav></header><main>{body}</main><footer>Engineering Notes · Technical articles and interactive illustrations</footer></body></html>'''
 cards = []
 for source in sorted((ROOT / "posts").glob("*/README.md"), key=lambda p:p.parent.name):
     slug = source.parent.name
