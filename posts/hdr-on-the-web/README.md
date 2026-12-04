@@ -20,6 +20,8 @@ The lab is experimental: it generates a synthetic gain map from an SDR image and
 
 Suppose SDR white is displayed at 200 nits and the display can produce a 1000-nit highlight. The theoretical headroom is five times reference white. Actual output depends on display settings, tone mapping, ambient conditions and power limits.
 
+![Theoretical luminance headroom](headroom-scale.svg)
+
 <iframe src="headroom.html" title="Illustrative HDR headroom calculator" sandbox="allow-scripts" loading="lazy" height="280"></iframe>
 
 ## One JPEG, two interpretations
@@ -34,15 +36,21 @@ The lab decodes an uploaded image using Canvas, limits its dimensions, and assig
 
 For a normalized gain-map value g and maximum exposure boost E in stops, the intended full-headroom multiplier is approximately 2^(g × E). The map is compressed as a second JPEG. The WASM codec packages the base JPEG, map and metadata. The resulting Blob is displayed using a native image element rather than a conventional SDR canvas.
 
+![Gain map to exposure multiplier](gain-curve.svg)
+
 [Try encoding and downloading an image](playground.html)
 
 ## Where the browser matters
 
 Image decoding, color management, compositing and the operating system display pipeline all influence the final result. The dynamic-range media query is a capability hint, not proof that a particular image will be rendered in HDR. Screenshots may tone-map or otherwise change the original appearance.
 
+![Browser HDR rendering pipeline](browser-pipeline.svg)
+
 ## Why WebAssembly?
 
 The browser can produce ordinary JPEGs with Canvas, but portable gain-map packaging requires additional encoding logic. A precompiled libultrahdr binding avoids reimplementing JPEG container metadata. The lab runs as a separate static page so it can load local modules without changing the sandbox policy for embedded calculators.
+
+![Experimental local encoding pipeline](wasm-pipeline.svg)
 
 ## Limitations
 
