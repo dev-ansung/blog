@@ -27,6 +27,7 @@ def validate(root=ROOT):
         errors.append(f"{path.relative_to(root)}: {code}: {message}")
     config = yaml.safe_load((root/"blog.config.yml").read_text())
     schema = Draft202012Validator(json.loads((root/"blog.schema.json").read_text()), format_checker=FormatChecker())
+    featured = []
     for folder in sorted((root/"posts").iterdir()):
         if not folder.is_dir(): continue
         path = folder/"README.md"
@@ -38,6 +39,7 @@ def validate(root=ROOT):
             error("META001",path,str(e)); continue
         for e in schema.iter_errors(meta): error("META002",path,e.message)
         if not isinstance(meta,dict): continue
+        if meta.get("featured") is True: featured.append(path)
         def asset(value, local=False):
             if not value: return False
             u=urlsplit(value)
@@ -81,6 +83,7 @@ def validate(root=ROOT):
             if re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(",body): error("WGT004",widget,"Network API detected")
             for t,a,l in Elements(body).tags:
                 if t in ("script","link","img","iframe") and re.match(r"(?i)(?:https?:)?//",a.get("src") or a.get("href") or ""): error("WGT005",widget,"External resource")
+    if len(featured)>1: error("INDEX001",featured[1],"At most one featured article is allowed")
     return errors
 
 if __name__=="__main__":
