@@ -21,6 +21,17 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python validate.py
       - run: python build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle HDR encoder
+        run: |
+          npm install --no-save --ignore-scripts @monogrid/gainmap-js@3.4.0 esbuild@0.25.12
+          mkdir -p _site/posts/hdr-on-the-web/vendor
+          printf "export { encodeJPEGMetadata } from '@monogrid/gainmap-js/libultrahdr';" > hdr-entry.mjs
+          ./node_modules/.bin/esbuild hdr-entry.mjs --bundle --format=esm --platform=browser --outfile=_site/posts/hdr-on-the-web/vendor/encoder.js --loader:.wasm=file --external:node:fs --external:node:path --external:node:url
+          find node_modules/@monogrid/gainmap-js -name '*.wasm' -exec cp {} _site/posts/hdr-on-the-web/vendor/ \;
+          cp node_modules/@monogrid/gainmap-js/LICENSE* _site/posts/hdr-on-the-web/vendor/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
