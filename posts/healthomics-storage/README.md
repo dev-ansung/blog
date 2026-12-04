@@ -15,11 +15,17 @@ What happens when a storage engine understands the data it stores? Having worked
 
 A haploid human genome of approximately 3.1 billion bases could theoretically fit in 775 MB using two bits per canonical base. But sequencing measures the genome repeatedly. At 30-fold coverage, an idealized dataset contains 93 billion observed bases. FASTQ represents each base and its quality score as separate characters, so those fields alone require about 186 GB before compression. Identifiers and formatting add more. Real datasets vary.
 
+![Illustrative storage sizes for a haploid genome and 30-fold sequencing.](genome-scale.svg)
+
 FASTA represents sequences; FASTQ adds read identifiers and quality scores; BAM represents binary alignment records; CRAM provides specialized compressed alignment encoding. VCF describes variants rather than raw sequencing observations.
+
+![Anatomy of FASTA, FASTQ and aligned reads.](file-anatomy.svg)
 
 ## Compression that understands the domain
 
 A generic compressor discovers recurring byte patterns. A genomic codec can also exploit the structure of reads, alignment positions, repeated identifiers and quality-score distributions. Reference-based compression illustrates the difference: if an aligned read resembles a known reference, encode its position and deviations instead of repeating every base. The actual CRAM format supports richer encoding strategies, including reference-independent modes.
+
+![Reference-based encoding stores alignment and substitutions.](reference-delta.svg)
 
 <iframe src="compression-lab.html" title="Reference delta encoding experiment" sandbox="allow-scripts" loading="lazy" height="470"></iframe>
 
@@ -28,6 +34,8 @@ The experiment assumes a known alignment and shared reference. Its simplified bi
 ## From objects to read sets
 
 A generic object store exposes bytes and metadata. HealthOmics groups sequencing sources into read sets, supporting FASTQ, BAM, uBAM and CRAM. Aligned read sets require a reference genome. This abstraction provides a place to express provenance and manage related sequencing data.
+
+![Object storage versus the read-set abstraction.](storage-abstraction.svg)
 
 ![Public sequence-store lifecycle: ingestion, active storage, archive and activation.](storage.svg)
 
@@ -41,6 +49,8 @@ The economic implication is interesting: improving the physical encoding can red
 
 Recompression can change the bytes of a file without changing the sequencing content. AWS documents a separate HealthOmics ETag for this reason. Its default MD5up family uses format-specific hashing: FASTQ uses the complete decompressed source, while BAM and CRAM use the alignment section represented in SAM. The exact rules matter: this is not a universal test of biological equivalence, nor a substitute for cryptographic authentication.
 
+![Different compressed representations can preserve defined content identity.](semantic-identity.svg)
+
 The storage contract is therefore about defined content integrity rather than byte-for-byte preservation. Clients requiring exact original files should retain those originals separately.
 
 ## Storage that changes with access patterns
@@ -48,6 +58,8 @@ The storage contract is therefore about defined content integrity rather than by
 HealthOmics automatically archives read sets after 30 days of inactivity. Archive access requires activation. The service can trade retrieval readiness for lower long-term storage costs and apply compression during transitions.
 
 For a concrete economic example, AWS's pricing page describes 130 gigabases per individual, with illustrative Ireland rates of $0.005769 per gigabase-month active and $0.001154 archived. That is about $0.75 versus $0.15 per month for the same logical dataset, excluding requests and other charges. Rates vary by region and may change.
+
+![Illustrative active and archive monthly storage costs.](storage-economics.svg)
 
 ## The distributed systems challenge
 
