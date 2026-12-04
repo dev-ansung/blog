@@ -6,3 +6,6 @@ Read blog.config.yml and blog.schema.json before authoring. Every README.md star
 
 ## Editorial design
 No personal name, author byline, biography or author metadata. Use type: explainer, deep-dive or tutorial. Each post has a dedicated cover.svg with 800 × 450 viewBox. The generator owns article headers, reading time, tags and figure numbering; use descriptive image alt text for captions. Prefer descriptive unnumbered headings and semantic diagram colors (blue application, purple AI, amber storage, green execution, red failure, slate infrastructure). Keep content and widgets within the article directory.
+
+## Homepage
+The index is generated from article metadata, sorted by descending date with slug as tie-breaker. Tags populate topic filters; search covers title, description, tags and article type. Optional featured: true selects one article; at most one is allowed. Do not manually register articles. No personal bylines. Homepage is wide and responsive; article pages retain reading width.
