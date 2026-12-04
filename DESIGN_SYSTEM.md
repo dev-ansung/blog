@@ -13,3 +13,6 @@ Editorial hero, featured story, compact discovery filters, responsive article gr
 
 ## Labs
 Future shared lab components should include title, purpose, controls, results, assumptions and reset where appropriate. Preserve sandbox restrictions and local execution. Test light/dark and mobile before publication.
+
+## Visual-first editorial contract
+Preserve meaningful diagrams, charts and interactions from the approved discussion when publishing. Do not replace them with prose or simplified placeholders without explaining the omission. Deep dives target at least four explanatory figures, excluding cover artwork, and one meaningful interactive experiment. Aim for 150–250 words or fewer between meaningful visuals where appropriate. Quantitative comparisons should show assumptions and units. Use a figure inventory before publishing; verify every intended figure and interaction in the rendered article. Do not add filler diagrams merely to meet a count. Existing articles should be retrofitted before enforcing a hard minimum globally.
