@@ -9,3 +9,6 @@ No personal name, author byline, biography or author metadata. Use type: explain
 
 ## Homepage
 The index is generated from article metadata, sorted by descending date with slug as tie-breaker. Tags populate topic filters; search covers title, description, tags and article type. Optional featured: true selects one article; at most one is allowed. Do not manually register articles. No personal bylines. Homepage is wide and responsive; article pages retain reading width.
+
+## Publication lifecycle
+New articles must explicitly use status: draft until approved for publication. Existing articles without status are treated as published for backward compatibility. Set status: published to publish. Drafts are publicly accessible previews, excluded from the default index and featured selection, and marked noindex. Draft editorial completeness checks warn; metadata and security checks still fail. The experimental HDR bundling step may fail without blocking deployment only while HDR is a draft. Never treat draft previews as private.
