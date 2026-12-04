@@ -20,6 +20,8 @@ Turn MEMORY.md into a compact index of topic files. Load only the relevant topic
 
 On Monday the user chooses PostgreSQL; on Wednesday they reconsider; on Friday they choose SQLite. Preserve the historical events while materializing the current decision. This resembles event sourcing and materialized views. Store the entity, key, value, source, timestamp and superseded record. Explicit corrections should take precedence over inferred preferences.
 
+<iframe src="./consolidation-lab.html" title="Memory consolidation lab" sandbox="allow-scripts" loading="lazy" height="360"></iframe>
+
 ## Level 3 — Hybrid retrieval
 
 ![Retrieval pipeline](retrieval.svg)
