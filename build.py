@@ -9,13 +9,15 @@ OUT = ROOT / "_site"
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
 shutil.copytree(ROOT / "site", OUT / "assets")
-def page(title, body, prefix, home=False):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} | Engineering Notes</title><script src="{prefix}assets/theme.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css"><link rel="stylesheet" href="{prefix}assets/style.css"></head><body class="{'home-page' if home else 'article-page'}"><header><a href="{prefix}">Engineering Notes.</a><nav><a href="https://github.com/dev-ansung/blog">GitHub</a><button type="button" id="theme-toggle" class="btn btn-ghost btn-circle" aria-label="Toggle color theme">☾</button></nav></header><main>{body}</main><footer>Engineering Notes · Technical articles and interactive illustrations</footer></body></html>'''
+def page(title, body, prefix, home=False, draft=False):
+    robots = '<meta name="robots" content="noindex,nofollow">' if draft else ""
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}<title>{html.escape(title)} | Engineering Notes</title><script src="{prefix}assets/theme.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css"><link rel="stylesheet" href="{prefix}assets/style.css"></head><body class="{'home-page' if home else 'article-page'}"><header><a href="{prefix}">Engineering Notes.</a><nav><a href="https://github.com/dev-ansung/blog">GitHub</a><button type="button" id="theme-toggle" class="btn btn-ghost btn-circle" aria-label="Toggle color theme">☾</button></nav></header><main>{body}</main><footer>Engineering Notes · Technical articles and interactive illustrations</footer></body></html>'''
 cards = []
 entries = []
 for source in sorted((ROOT / "posts").glob("*/README.md"), key=lambda p:p.parent.name):
     slug = source.parent.name
     meta, raw = split_article(source.read_text(encoding="utf-8"))
+    draft = meta.get("status", "published") == "draft"
     title = meta["title"]
     desc = meta["description"]
     dest = OUT / "posts" / slug
@@ -34,8 +36,9 @@ for source in sorted((ROOT / "posts").glob("*/README.md"), key=lambda p:p.parent
         caption = alt.group(1) if alt else ""
         return f'<figure>{img}<figcaption>Figure {counter[0]}. {caption}</figcaption></figure>'
     body = re.sub(r'<img\b[^>]*>', figure, body)
-    body = heading + body
-    (dest / "index.html").write_text(page(title, '<article>'+body+'</article>', "../../"), encoding="utf-8")
+    notice = '<aside class="draft-notice"><strong>Draft preview</strong> · Work in progress. Experiments may be incomplete.</aside>' if draft else ""
+    body = notice + heading + body
+    (dest / "index.html").write_text(page(title, '<article>'+body+'</article>', "../../", draft=draft), encoding="utf-8")
     thumb = source.parent / meta["cover"]
     img = f'<img alt="" src="posts/{html.escape(slug)}/{html.escape(thumb.name)}">' if thumb else ""
     entries.append((meta, slug, published, reading))
@@ -49,13 +52,16 @@ def card(entry, featured=False):
     tags = esc(json.dumps(meta["tags"]), quote=True)
     search = esc(" ".join([meta["title"], meta["description"], *meta["tags"], meta["type"]]).lower(), quote=True)
     cls = "featured" if featured else "article-card"
-    return f'<section class="{cls}" data-tags="{tags}" data-search="{search}"><a class="cover-link" href="{href}"><img src="{href}cover.svg" alt="" loading="lazy"></a><div class="card-copy"><p class="eyebrow">{esc(meta["tags"][0])} · {esc(meta["type"].replace("-", " "))}</p><h2><a href="{href}">{esc(meta["title"])}</a></h2><p>{esc(meta["description"])}</p><p class="article-meta">{published} · {reading} min read</p></div></section>'
-featured = next((e for e in entries if e[0].get("featured")), None)
+    status = meta.get("status", "published")
+    hidden = " hidden" if status == "draft" else ""
+    badge = '<span class="draft-label">Draft · Preview</span>' if hidden else ""
+    return f'<section class="{cls}" data-status="{status}"{hidden} data-tags="{tags}" data-search="{search}"><a class="cover-link" href="{href}"><img src="{href}cover.svg" alt="" loading="lazy"></a><div class="card-copy">{badge}<p class="eyebrow">{esc(meta["tags"][0])} · {esc(meta["type"].replace("-", " "))}</p><h2><a href="{href}">{esc(meta["title"])}</a></h2><p>{esc(meta["description"])}</p><p class="article-meta">{published} · {reading} min read</p></div></section>'
+featured = next((e for e in entries if e[0].get("featured") and e[0].get("status","published")=="published"), None)
 options = "".join(f'<option value="{html.escape(t)}">{html.escape(t)}</option>' for t in topics)
 home = '<section class="home-intro"><h1>Understanding systems, visually.</h1><p class="intro">AI infrastructure, distributed systems and on-device intelligence.</p></section>'
-home += '<div class="discovery"><label>Search articles<input id="article-search" type="search" placeholder="Search by title or topic"></label><label>Topic<select id="topic-filter"><option value="">All topics</option>'+options+'</select></label></div>'
+home += '<div class="discovery"><label>Search articles<input id="article-search" type="search" placeholder="Search by title or topic"></label><label>Topic<select id="topic-filter"><option value="">All topics</option>'+options+'</select></label><label>Status<select id="status-filter"><option value="published">Published</option><option value="draft">Drafts</option><option value="all">All articles</option></select></label></div>'
 if featured: home += card(featured, True)
-home += '<div class="index-heading"><h2>Latest articles</h2><span id="result-count" role="status">'+str(len(entries))+' articles</span></div><div class="article-grid">'+''.join(card(e) for e in entries)+'</div><p id="empty-results" hidden>No matching articles.</p><script src="assets/index.js" defer></script>'
+home += '<div class="index-heading"><h2 id="index-title">Latest articles</h2><span id="result-count" role="status">'+str(sum(e[0].get("status","published")=="published" for e in entries))+' articles</span></div><div class="article-grid">'+''.join(card(e) for e in entries)+'</div><p id="empty-results" hidden>No matching articles.</p><script src="assets/index.js" defer></script>'
 (OUT / "index.html").write_text(page("Home", home, "./", home=True), encoding="utf-8")
 cards = entries
 (OUT / ".nojekyll").touch()
