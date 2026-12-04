@@ -12,3 +12,6 @@ The index is generated from article metadata, sorted by descending date with slu
 
 ## Publication lifecycle
 New articles must explicitly use status: draft until approved for publication. Existing articles without status are treated as published for backward compatibility. Set status: published to publish. Drafts are publicly accessible previews, excluded from the default index and featured selection, and marked noindex. Draft editorial completeness checks warn; metadata and security checks still fail. The experimental HDR bundling step may fail without blocking deployment only while HDR is a draft. Never treat draft previews as private.
+
+## Visual-first editorial contract
+Preserve meaningful diagrams, charts and interactions from the approved discussion when publishing. Do not replace them with prose or simplified placeholders without explaining the omission. Deep dives target at least four explanatory figures, excluding cover artwork, and one meaningful interactive experiment. Aim for 150–250 words or fewer between meaningful visuals where appropriate. Quantitative comparisons should show assumptions and units. Use a figure inventory before publishing; verify every intended figure and interaction in the rendered article. Do not add filler diagrams merely to meet a count. Existing articles should be retrofitted before enforcing a hard minimum globally.
