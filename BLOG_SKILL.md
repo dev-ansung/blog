@@ -3,3 +3,6 @@ Each article lives in posts/<slug>/README.md with its own SVG and HTML assets. U
 
 ## Required contract
 Read blog.config.yml and blog.schema.json before authoring. Every README.md starts with YAML front matter (title, description, quoted ISO date, tags, cover), followed by one H1. Include at least one SVG, one sandboxed widget and a References section. Run python validate.py and python build.py before publishing. Prefer article branches and pull requests; inspect CI failures and fix them before merge. Do not weaken validation to pass a malformed article. Static checks do not prove technical accuracy, accessibility or browser behavior.
+
+## Editorial design
+No personal name, author byline, biography or author metadata. Use type: explainer, deep-dive or tutorial. Each post has a dedicated cover.svg with 800 × 450 viewBox. The generator owns article headers, reading time, tags and figure numbering; use descriptive image alt text for captions. Prefer descriptive unnumbered headings and semantic diagram colors (blue application, purple AI, amber storage, green execution, red failure, slate infrastructure). Keep content and widgets within the article directory.
