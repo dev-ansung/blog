@@ -29,6 +29,8 @@ Turn MEMORY.md into a compact index of topic files. Load only the relevant topic
 
 On Monday the user chooses PostgreSQL; on Wednesday they reconsider; on Friday they choose SQLite. Preserve the historical events while materializing the current decision. This resembles event sourcing and materialized views. Store the entity, key, value, source, timestamp and superseded record. Explicit corrections should take precedence over inferred preferences.
 
+![Immutable decision history and a materialized current value.](event-history.svg)
+
 <iframe src="./consolidation-lab.html" title="Memory consolidation lab" sandbox="allow-scripts" loading="lazy" height="360"></iframe>
 
 ## Level 3 — Hybrid retrieval
@@ -56,6 +58,8 @@ The diagram is a conceptual overview, not a network or permission-flow specifica
 Start with SQLite, FTS5, Markdown and an event log. Add a scheduled consolidation worker, then embeddings if measured retrieval failures justify them. Treat indexes and summaries as rebuildable derivatives of authoritative records. Respect retention and deletion requirements across both records and derivatives.
 
 Measure retrieval recall, context precision, stale-memory usage, update latency, token overhead, task success and deletion correctness. Replay representative conversations and corrections against each implementation before adding complexity.
+
+![A reproducible memory evaluation loop.](memory-evaluation.svg)
 
 ## Conclusion
 
