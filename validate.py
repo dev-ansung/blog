@@ -71,6 +71,7 @@ def validate(root=ROOT):
             try:
                 node=ET.parse(svg).getroot()
                 if not node.tag.endswith("}svg") or not node.get("viewBox"): error("SVG003",svg,"Expected SVG root with viewBox")
+                if svg.name == "cover.svg" and node.get("viewBox") != "0 0 800 450": error("SVG006",svg,"Cover must use viewBox 0 0 800 450")
                 for el in node.iter():
                     if el.tag.split("}")[-1] in ("script","foreignObject") or any(k.startswith("on") for k in el.attrib): error("SVG004",svg,"Active SVG content")
             except ET.ParseError as e: error("SVG005",svg,str(e))
