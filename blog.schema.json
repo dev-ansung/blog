@@ -43,6 +43,12 @@
     },
     "featured": {
       "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
     }
   }
 }
