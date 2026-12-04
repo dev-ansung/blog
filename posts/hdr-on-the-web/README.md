@@ -1,4 +1,5 @@
 ---
+status: draft
 title: "Beyond #FFFFFF: Exploring HDR on the Web"
 description: "Why white is not the brightest color on your screen, and how to create synthetic HDR highlights using WebAssembly."
 date: "2026-12-04"
