@@ -9,8 +9,6 @@ type: explainer
 
 # Why AI Memory Is Different from Computer Memory
 
-December 4, 2026 · AI infrastructure · System design
-
 Computers have spent decades optimizing memory. We have CPU caches, virtual memory, SSDs, eviction algorithms and sophisticated prefetchers. Why can't we simply reuse those techniques to give AI agents persistent memory?
 
 Because the hard part of AI memory is not storing information. It is deciding what information should influence the next answer.
@@ -41,6 +39,8 @@ A useful memory system therefore optimizes both resource consumption and evidenc
 
 These are analogies, not strict boundaries. Conventional software also implements semantic search, and AI systems still depend on ordinary storage.
 
+![Relevant context versus a larger, conflicting working set.](context-interference.svg)
+
 ## 3. Build a retrieval pipeline, not an unlimited prompt
 
 ![AI memory retrieval pipeline](retrieval.svg)
@@ -62,9 +62,13 @@ Keep original records available when summaries lose important details. A vector 
 
 Memory hierarchies remain useful. Recent conversation turns can form a fast working set, structured facts can provide compact persistent state, and historical records can live in cheaper durable storage.
 
+![Three memory tiers with distinct retention and retrieval policies.](memory-tiers.svg)
+
 But eviction from the active context should not necessarily mean deletion from durable storage. An old architectural decision might become important again months later.
 
 Likewise, a frequently retrieved fact is not necessarily correct. If a user changes their preferred framework, freshness and explicit correction should outweigh popularity.
+
+![A newer accepted decision supersedes an older proposal.](freshness.svg)
 
 ## 5. Start simple
 
