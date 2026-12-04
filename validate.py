@@ -62,7 +62,8 @@ def validate(root=ROOT):
         if heads.count(1)!=1 or not heads or heads[0]!=1: error("MD001",path,"Expected one initial H1")
         if any(b>a+1 for a,b in zip(heads,heads[1:])): error("MD002",path,"Skipped heading level")
         if config["require_references"] and not re.search(r"^## References\s*$",raw,re.M): editorial("REF001",path,"Missing References section")
-        diagrams=widgets=0
+        diagram_sources=set()
+        widgets=0
         for t,a,l in tags:
             if t in ("script","object","embed","base") or any(k.startswith("on") for k in a): error("SEC001",path,f"Disallowed article HTML: {t}")
             if t in ("img","a","iframe"):
@@ -70,11 +71,13 @@ def validate(root=ROOT):
                 if not asset(value,t!="a"): editorial("LINK001",path,f"Invalid reference: {value}")
             if t=="img":
                 if not a.get("alt"): error("SVG001",path,"Image missing alt text")
-                if (a.get("src") or "").endswith(".svg"): diagrams+=1
+                if (a.get("src") or "").endswith(".svg") and asset(a.get("src"),True):
+                    target=(folder/unquote(urlsplit(a["src"]).path)).resolve()
+                    if target != (folder/"cover.svg").resolve(): diagram_sources.add(target)
             if t=="iframe":
                 widgets+=1
                 if a.get("sandbox")!="allow-scripts" or not a.get("title") or a.get("loading")!="lazy" or not (a.get("height") or "").isdigit() or not (a.get("src") or "").endswith(".html") or "srcdoc" in a: error("WGT001",path,"Invalid widget iframe attributes")
-        if diagrams<config["min_diagrams"]: editorial("SVG002",path,"Not enough diagrams")
+        if len(diagram_sources)<config["min_diagrams"]: editorial("SVG002",path,"Not enough diagrams")
         if widgets<config["min_widgets"]: editorial("WGT002",path,"Not enough widgets")
         for svg in folder.glob("*.svg"):
             try:
