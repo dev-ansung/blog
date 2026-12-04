@@ -1,6 +1,7 @@
 from pathlib import Path
 import html, re, shutil
 import markdown
+from validate import split_article
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "_site"
@@ -12,14 +13,14 @@ def page(title, body, prefix):
 cards = []
 for source in sorted((ROOT / "posts").glob("*/README.md"), key=lambda p:p.parent.name):
     slug = source.parent.name
-    raw = source.read_text(encoding="utf-8")
-    title = next((line[2:].strip() for line in raw.splitlines() if line.startswith("# ")), slug)
-    desc = next((line.strip() for line in raw.splitlines() if line.strip() and not line.startswith(("#","!","<"))), "")
+    meta, raw = split_article(source.read_text(encoding="utf-8"))
+    title = meta["title"]
+    desc = meta["description"]
     dest = OUT / "posts" / slug
     shutil.copytree(source.parent, dest)
     body = markdown.markdown(raw, extensions=["extra","toc","sane_lists"])
     (dest / "index.html").write_text(page(title, '<article>'+body+'</article>', "../../"), encoding="utf-8")
-    thumb = next(iter(sorted(source.parent.glob("*.svg"))), None)
+    thumb = source.parent / meta["cover"]
     img = f'<img alt="" src="posts/{html.escape(slug)}/{html.escape(thumb.name)}">' if thumb else ""
     cards.append(f'<section class="post">{img}<div><h2><a href="posts/{html.escape(slug)}/">{html.escape(title)}</a></h2><p>{html.escape(desc[:220])}</p></div></section>')
 (OUT / "index.html").write_text(page("Home", '<h1>Understanding systems, visually.</h1><p class="intro">AI infrastructure, distributed systems and on-device intelligence.</p>'+''.join(cards), "./"), encoding="utf-8")
