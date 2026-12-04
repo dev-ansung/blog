@@ -28,6 +28,7 @@ def validate(root=ROOT):
     config = yaml.safe_load((root/"blog.config.yml").read_text())
     schema = Draft202012Validator(json.loads((root/"blog.schema.json").read_text()), format_checker=FormatChecker())
     featured = []
+    warnings = []
     for folder in sorted((root/"posts").iterdir()):
         if not folder.is_dir(): continue
         path = folder/"README.md"
@@ -39,7 +40,13 @@ def validate(root=ROOT):
             error("META001",path,str(e)); continue
         for e in schema.iter_errors(meta): error("META002",path,e.message)
         if not isinstance(meta,dict): continue
-        if meta.get("featured") is True: featured.append(path)
+        draft = meta.get("status","published") == "draft"
+        if meta.get("featured") is True:
+            if draft: error("INDEX002",path,"Draft cannot be featured")
+            else: featured.append(path)
+        def editorial(code, path, message):
+            if draft: warnings.append(f"{path.relative_to(root)}: WARNING {code}: {message}")
+            else: error(code,path,message)
         def asset(value, local=False):
             if not value: return False
             u=urlsplit(value)
@@ -48,27 +55,27 @@ def validate(root=ROOT):
             if not u.path: return not local
             target=(folder/unquote(u.path)).resolve()
             return target.is_relative_to(folder.resolve()) and target.is_file()
-        if not asset(meta.get("cover"),True): error("META003",path,"Cover missing or outside article")
+        if not asset(meta.get("cover"),True): editorial("META003",path,"Cover missing or outside article")
         rendered=markdown.markdown(raw,extensions=["extra","toc","sane_lists"])
         tags=Elements(rendered).tags
         heads=[int(t[1]) for t,a,l in tags if re.fullmatch("h[1-6]",t)]
         if heads.count(1)!=1 or not heads or heads[0]!=1: error("MD001",path,"Expected one initial H1")
         if any(b>a+1 for a,b in zip(heads,heads[1:])): error("MD002",path,"Skipped heading level")
-        if config["require_references"] and not re.search(r"^## References\s*$",raw,re.M): error("REF001",path,"Missing References section")
+        if config["require_references"] and not re.search(r"^## References\s*$",raw,re.M): editorial("REF001",path,"Missing References section")
         diagrams=widgets=0
         for t,a,l in tags:
             if t in ("script","object","embed","base") or any(k.startswith("on") for k in a): error("SEC001",path,f"Disallowed article HTML: {t}")
             if t in ("img","a","iframe"):
                 value=a.get("href" if t=="a" else "src")
-                if not asset(value,t!="a"): error("LINK001",path,f"Invalid reference: {value}")
+                if not asset(value,t!="a"): editorial("LINK001",path,f"Invalid reference: {value}")
             if t=="img":
                 if not a.get("alt"): error("SVG001",path,"Image missing alt text")
                 if (a.get("src") or "").endswith(".svg"): diagrams+=1
             if t=="iframe":
                 widgets+=1
                 if a.get("sandbox")!="allow-scripts" or not a.get("title") or a.get("loading")!="lazy" or not (a.get("height") or "").isdigit() or not (a.get("src") or "").endswith(".html") or "srcdoc" in a: error("WGT001",path,"Invalid widget iframe attributes")
-        if diagrams<config["min_diagrams"]: error("SVG002",path,"Not enough diagrams")
-        if widgets<config["min_widgets"]: error("WGT002",path,"Not enough widgets")
+        if diagrams<config["min_diagrams"]: editorial("SVG002",path,"Not enough diagrams")
+        if widgets<config["min_widgets"]: editorial("WGT002",path,"Not enough widgets")
         for svg in folder.glob("*.svg"):
             try:
                 node=ET.parse(svg).getroot()
@@ -84,6 +91,7 @@ def validate(root=ROOT):
             for t,a,l in Elements(body).tags:
                 if t in ("script","link","img","iframe") and re.match(r"(?i)(?:https?:)?//",a.get("src") or a.get("href") or ""): error("WGT005",widget,"External resource")
     if len(featured)>1: error("INDEX001",featured[1],"At most one featured article is allowed")
+    for warning in warnings: print(warning)
     return errors
 
 if __name__=="__main__":
