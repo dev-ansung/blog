@@ -16,6 +16,8 @@ For a hypothetical dense 2B-parameter model, theoretical weight storage is 8 GB 
 
 Choose the smallest model that reliably solves the task, not the largest model that barely fits.
 
+<iframe src="./quantization-lab.html" title="Model weight budget" sandbox="allow-scripts" loading="lazy" height="360"></iframe>
+
 ## 3. Prefill and decode are different workloads
 
 ![Inference phases](inference.svg)
