@@ -40,6 +40,9 @@
         "deep-dive",
         "tutorial"
       ]
+    },
+    "featured": {
+      "type": "boolean"
     }
   }
 }
